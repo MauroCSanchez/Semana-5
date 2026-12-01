@@ -14,7 +14,7 @@
       "type": "local",
       "enabled": true,
       "command": [
-        "cmd", "/c", "npx", "-y", "@supabase/mcp-server-supabase@latest",
+        "cmd", "/c", "npx", "-y", "@supabase/mcp-server-supabase@0.21.0",
         "--access-token=%SUPABASE_ACCESS_TOKEN%",
         "--project-ref=%SUPABASE_PROJECT_REF%"
       ]
