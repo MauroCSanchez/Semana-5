@@ -79,3 +79,53 @@ Origen: requirements.md §7 y design.md §5 (Dudas técnicas pendientes).
 - Doble envío del formulario.
 - De dónde sale el `idArticulo` en la v1.
 - Tope de resultados mientras no hay paginación.
+
+---
+
+## 7. Seguridad de la base (origen: consigna Semana 4 y plan de conexión MCP)
+
+Estas reglas rigen el acceso del agente al Host de Supabase. La conexión quedó verificada el
+día de hoy (paso 3 del tutorial): listado de esquemas y tablas de `public` vía MCP coincide con
+el gestor.
+
+- Conectate a Supabase **solo por el servidor MCP declarado en `opencode.json`** (transporte
+  stdio, `@supabase/mcp-server-supabase`). No uses credenciales pegadas en el chat ni
+  alternativas improvisadas. Origen: consigna Semana 4, predictor de conexión.
+- Operá con el **rol de mínimo privilegio** (`agente_comentarios`: `USAGE` en `public`,
+  `SELECT`; escrituras solo si se conceden explícitamente) y **nunca** con el rol dueño ni con
+  superusuario (`CREATEROLE`, `CREATEDB`, `BYPASSRLS` prohibidos). Origen: consigna Semana 4
+  ("nada de superusuarios"). Script: `sql/supabase/01_rol.sql`.
+- Las credenciales viven **en variables de entorno de Windows a nivel usuario**
+  (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`), que `opencode.json` referencia por
+  **nombre** (`%SUPABASE_ACCESS_TOKEN%`). Nunca en el repositorio, en `Requirements/`, ni
+  literalmente en el `opencode.json`. Si algo es sensible, escribí la **ruta de la variable**,
+  no su valor. Origen: consigna Semana 4 ("nada de credenciales en el repo").
+- Antes de cualquier escritura (`execute_sql`, `apply_migration`, `revert_migration`,
+  `create_branch`, `delete_branch`) exigí **aprobación humana**: estos permisos están
+  configurados en `"ask"` dentro de `opencode.json`; no los bajes a `allow` sin decisión
+  explícita del humano. Origen: consigna Semana 4 (aprobación para escrituras).
+- Tratá el entorno como **práctica sin datos reales**: no subas datos de personas reales ni
+  capturas de datos privados a la base ni a los documentos. Origen: consigna Semana 4 ("nada
+  de producción con datos reales").
+- Para el mapeo, leé el esquema **directo del Host por MCP** (`information_schema`,
+  `list_tables`) y citá el resultado real; no infieras el esquema desde los documentos.
+  Origen: consigna Semana 4, paso 5.
+
+## 8. Protocolo de memoria (Engram)
+
+- Proyecto en la memoria: `app-comentarios`.
+- AL INICIAR una sesión: buscar memorias del proyecto relacionadas con la tarea antes de
+  proponer nada.
+- AL DECIDIR algo de diseño: guardar tipo «decision» con qué, por qué y dónde.
+- AL RESOLVER un bug: guardar tipo «bugfix» con causa raíz y cómo se detectó.
+- AL TERMINAR una sesión: guardar un resumen (hecho, pendiente, próximos pasos).
+- NUNCA guardar secretos, credenciales ni datos personales: los secretos viven en variables
+  de entorno; en las memorias solo se escribe la ruta de la variable (`%ENGRAM_API_KEY%`).
+- Si una memoria contradice la spec, gana la spec: avisar y proponer corregir la memoria.
+- Regla propia: al cerrar una tarea con iteraciones de ajuste, guardar qué falló y cómo se
+  arregló (tipo «bugfix») con la causa raíz, no solo el resultado final; y verificar con
+  `get_conversation` lo que se guardó antes de dar por buena una memoria.
+- Herramienta: servidor MCP `engram` en `opencode.json` (mcp-remote, key por variable de
+  entorno). Borrar conversaciones de memoria requiere aprobación humana explícita
+  (`mcp_engram_delete_conversation: "ask"`; en lote por CLI, visto bueno en el chat con
+  inventario previo).
