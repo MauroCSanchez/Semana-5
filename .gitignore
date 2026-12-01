@@ -10,5 +10,8 @@ Desktop.ini
 # OpenCode (configuración local de la máquina)
 .opencode/
 
+# Credenciales locales (nunca en el repo: AGENTS.md §7)
+.env
+
 # Logs
 *.log
