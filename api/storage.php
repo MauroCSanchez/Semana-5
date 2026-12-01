@@ -12,7 +12,17 @@ function db(): PDO {
         if ($url === false || $url === '') {
             throw new RuntimeException('Falta la credencial SUPABASE_DB_URL (variable de entorno o .env local, nunca en el repo).');
         }
-        $pdo = new PDO($url, null, null, [
+        $parte = parse_url($url);
+        if ($parte === false || !isset($parte['host'], $parte['user'], $parte['pass'])) {
+            throw new RuntimeException('SUPABASE_DB_URL no es una URI de Postgres válida.');
+        }
+        $dsn = sprintf(
+            'pgsql:host=%s;port=%d;dbname=%s;sslmode=require',
+            $parte['host'],
+            $parte['port'] ?? 5432,
+            ltrim($parte['path'] ?? '/postgres', '/')
+        );
+        $pdo = new PDO($dsn, $parte['user'], $parte['pass'], [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
